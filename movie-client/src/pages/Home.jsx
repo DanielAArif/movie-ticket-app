@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Clapperboard, LogOut, History as HistoryIcon, User, Ticket, X, Plus, Minus, AlertCircle } from 'lucide-react';
+import { Clapperboard, LogOut, History as HistoryIcon, User, Ticket, X, Plus, Minus, AlertCircle, Calendar, Film } from 'lucide-react';
 import { getAuthToken, getUsername, logout } from '../utils/auth';
 import { getMovies } from '../services/movieService';
 import { createOrder } from '../services/orderService';
@@ -11,7 +11,6 @@ export default function Home() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [user, setUser] = useState('');
     
-    // State Baru untuk Modal dan Quantity
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [quantity, setQuantity] = useState(1);
 
@@ -26,30 +25,28 @@ export default function Home() {
 
     const handleOpenModal = (movie) => {
         setSelectedMovie(movie);
-        setQuantity(1); // Reset jumlah tiket setiap kali membuka modal baru
+        setQuantity(1);
     };
 
     const handlePesan = async () => {
         if (!selectedMovie) return;
         
-        const token = getAuthToken();
         const loadingToast = toast.loading('Memproses pemesanan...', { position: 'top-center' });
         
         try {
             await createOrder(selectedMovie.id_movie, quantity);
             toast.success(`Berhasil memesan ${quantity} tiket! (Inc. Pajak 10%)`, { id: loadingToast, position: 'top-center' });
-            setSelectedMovie(null); // Tutup modal setelah sukses
+            setSelectedMovie(null);
         } catch (err) {
             toast.error(err.response?.data?.message || 'Terjadi kesalahan sistem.', { id: loadingToast, position: 'top-center' });
         }
     };
 
-    // Fungsi Konfirmasi Logout dengan Ukuran Lebih Besar dan Proporsional
     const handleLogoutConfirm = () => {
         toast((t) => (
             <div className="w-full max-w-md p-2 flex flex-col gap-4">
                 <div className="flex items-start gap-3">
-                    <div className="bg-red-50 p-2 rounded-full text-red-600 shrink-0">
+                    <div className="bg-red-950/50 p-2 rounded-full text-red-400 border border-red-900/50 shrink-0">
                         <AlertCircle className="w-5 h-5" />
                     </div>
                     <div>
@@ -79,7 +76,6 @@ export default function Home() {
         ), { 
             duration: 6000,
             position: 'top-center',
-            // Menimpa style bawaan react-hot-toast agar box kontainer melebar dengan manis
             style: {
                 maxWidth: '420px',
                 width: '100%',
@@ -91,57 +87,81 @@ export default function Home() {
         });
     };
 
-    // Kalkulasi harga dinamis di dalam modal
     const basePrice = 35000;
-    const priceWithTaxPerTicket = basePrice + (0.1 * basePrice); // 38500
+    const priceWithTaxPerTicket = basePrice + (0.1 * basePrice);
     const totalBayar = priceWithTaxPerTicket * quantity;
 
     return (
-        <div className="min-h-screen bg-gray-50 text-gray-800">
+        <div className="min-h-screen bg-neutral-950 text-neutral-200 relative overflow-hidden">
+            <div className="absolute top-0 left-1/4 w-[600px] h-[250px] bg-amber-500/5 blur-[150px] rounded-full pointer-events-none"></div>
+            <div className="absolute top-1/3 right-1/4 w-[500px] h-[250px] bg-amber-600/5 blur-[150px] rounded-full pointer-events-none"></div>
+
             {/* NAVBAR */}
-            <nav className="bg-white border-b border-gray-200 p-4 max-w-6xl mx-auto flex justify-between items-center">
-                <div className="flex items-center gap-2 font-bold text-xl tracking-tight text-gray-950">
-                    <Clapperboard className="w-6 h-6 text-gray-950" />
-                    <span>MOVIE TIX</span>
-                </div>
-                <div className="flex gap-6 items-center">
-                    {isLoggedIn ? (
-                        <>
-                            <div className="flex items-center gap-1.5 text-sm text-gray-600 font-medium">
-                                <User className="w-4 h-4" />
-                                <span>{user}</span>
-                            </div>
-                            <Link to="/history" className="flex items-center gap-1 text-sm font-medium hover:underline text-gray-700">
-                                <HistoryIcon className="w-4 h-4" /> History
-                            </Link>
-                            <button onClick={handleLogoutConfirm} className="flex items-center gap-1 text-sm font-medium text-red-600 hover:underline cursor-pointer">
-                                <LogOut className="w-4 h-4" /> Logout
-                            </button>
-                        </>
-                    ) : (
-                        <Link to="/login" className="px-4 py-2 bg-gray-950 text-white text-sm font-medium rounded-lg hover:bg-gray-800">Login</Link>
-                    )}
+            <nav className="bg-neutral-900 border-b border-neutral-800 sticky top-0 z-40 backdrop-blur-md bg-opacity-95">
+                <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+                    <div className="flex items-center gap-2.5 font-black text-xl tracking-wider text-white">
+                        <div className="p-1.5 bg-gradient-to-br from-amber-400 to-amber-600 rounded-lg text-neutral-950 shadow-md">
+                            <Clapperboard className="w-5 h-5 stroke-[2.5]" />
+                        </div>
+                        <span className="bg-gradient-to-r from-white to-neutral-400 bg-clip-text text-transparent">MOVIE TIX</span>
+                    </div>
+                    <div className="flex gap-6 items-center">
+                        {isLoggedIn ? (
+                            <>
+                                <div className="flex items-center gap-1.5 text-xs bg-neutral-800 border border-neutral-700 px-3 py-1.5 rounded-xl text-neutral-300 font-bold">
+                                    <User className="w-3.5 h-3.5 text-amber-500" />
+                                    <span>{user}</span>
+                                </div>
+                                <Link to="/history" className="flex items-center gap-1.5 text-sm font-bold text-neutral-400 hover:text-amber-400 transition">
+                                    <HistoryIcon className="w-4 h-4" /> History
+                                </Link>
+                                <button onClick={handleLogoutConfirm} className="flex items-center gap-1.5 text-sm font-bold text-red-400 hover:text-red-300 cursor-pointer transition">
+                                    <LogOut className="w-4 h-4" /> Logout
+                                </button>
+                            </>
+                        ) : (
+                            <Link to="/login" className="px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 text-neutral-950 text-sm font-bold rounded-xl hover:brightness-110 shadow-lg shadow-amber-500/10 transition">Login</Link>
+                        )}
+                    </div>
                 </div>
             </nav>
 
             {/* MAIN CONTENT */}
-            <main className="max-w-6xl mx-auto px-4 py-12">
-                <h2 className="text-2xl font-bold text-gray-950 mb-6">Sedang Tayang</h2>
+            <main className="max-w-6xl mx-auto px-6 py-12 relative z-10">
+                <div className="flex items-center gap-2.5 mb-8 border-b border-neutral-800/60 pb-4">
+                    <Film className="w-5 h-5 text-amber-500" />
+                    <h2 className="text-2xl font-black text-white uppercase tracking-tight">Sedang Tayang di Bioskop</h2>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {movies.map(movie => (
-                        <div key={movie.id_movie} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                        <div key={movie.id_movie} className="bg-neutral-900 border border-neutral-800/80 rounded-2xl p-6 shadow-xl flex flex-col justify-between hover:border-neutral-700 transition duration-300 relative overflow-hidden group">
+                            {/* Dekorasi Aksen Garis Atas Kartu */}
+                            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500/40 to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
+                            
                             <div>
-                                <h3 className="text-lg font-bold text-gray-950">{movie.movie_name}</h3>
-                                <p className="text-sm text-gray-500 mt-1">Jadwal: {new Date(movie.watch_at).toLocaleString('id-ID')}</p>
+                                <h3 className="text-lg font-black text-white tracking-tight group-hover:text-amber-400 transition-colors duration-300 leading-snug">{movie.movie_name}</h3>
+                                <div className="flex items-center gap-2 text-xs text-neutral-400 mt-3 bg-neutral-950 p-2.5 rounded-xl border border-neutral-800/40">
+                                    <Calendar className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                    <span>{new Date(movie.watch_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} WIB</span>
+                                </div>
                             </div>
-                            <div className="mt-6">
-                                <p className="text-lg font-bold text-gray-950 mb-3">Rp {priceWithTaxPerTicket.toLocaleString('id-ID')} <span className="text-xs font-normal text-gray-400">(Inc. Pajak 10%)</span></p>
+                            
+                            <div className="mt-8 pt-4 border-t border-neutral-800/60">
+                                <div className="flex flex-col mb-4">
+                                    <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-bold">Harga Tiket</span>
+                                    <p className="text-xl font-black text-amber-400 tracking-tight mt-0.5">
+                                        Rp {priceWithTaxPerTicket.toLocaleString('id-ID')}
+                                        <span className="text-[10px] font-medium text-neutral-400 block sm:inline ml-0 sm:ml-1.5">(Inc. Pajak 10%)</span>
+                                    </p>
+                                </div>
+                                
                                 {isLoggedIn ? (
-                                    <button onClick={() => handleOpenModal(movie)} className="w-full py-2 bg-gray-950 text-white font-medium rounded-lg hover:bg-gray-800 text-sm flex items-center justify-center gap-2 cursor-pointer">
-                                        Detail & Pesan
+                                    <button onClick={() => handleOpenModal(movie)} className="w-full py-2.5 bg-neutral-800 hover:bg-amber-500 text-neutral-200 hover:text-neutral-950 font-bold border border-neutral-700 hover:border-amber-400 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition duration-300 shadow-md">
+                                        Detail & Pesan Tiket
                                     </button>
                                 ) : (
-                                    <button disabled className="w-full py-2 bg-gray-200 text-gray-400 font-medium rounded-lg text-sm cursor-not-allowed">Login untuk Memesan</button>
+                                    <button disabled className="w-full py-2.5 bg-neutral-800/40 text-neutral-600 border border-neutral-800/60 font-bold rounded-xl text-sm cursor-not-allowed">Login untuk Memesan</button>
                                 )}
                             </div>
                         </div>
@@ -149,44 +169,49 @@ export default function Home() {
                 </div>
             </main>
 
-            {/* MODAL DETAIL & PEMESANAN MULTI-TIKET */}
+            {/* MODAL DETAIL & PEMESANAN TIKET */}
             {selectedMovie && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
-                    <div className="bg-white rounded-2xl max-w-md w-full p-6 relative shadow-xl border border-gray-100">
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in">
+                    <div className="bg-neutral-900 rounded-2xl max-w-md w-full p-6 relative shadow-2xl border border-neutral-800">
                         {/* Tombol Close */}
-                        <button onClick={() => setSelectedMovie(null)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 cursor-pointer">
+                        <button onClick={() => setSelectedMovie(null)} className="absolute top-4 right-4 text-neutral-400 hover:text-white p-1 hover:bg-neutral-800 rounded-lg transition cursor-pointer">
                             <X className="w-5 h-5" />
                         </button>
 
                         {/* Detail Movie */}
                         <div className="mb-6">
-                            <span className="inline-block bg-gray-100 text-gray-800 text-xs font-semibold px-2.5 py-1 rounded-full mb-2">Sinema Aktif</span>
-                            <h3 className="text-xl font-bold text-gray-950">{selectedMovie.movie_name}</h3>
-                            <p className="text-sm text-gray-500 mt-2">
-                                <strong>Jadwal Tayang:</strong> {new Date(selectedMovie.watch_at).toLocaleString('id-ID')} WIB
-                            </p>
-                            <p className="text-sm text-gray-500 mt-1">
-                                <strong>Harga Satuan:</strong> Rp {priceWithTaxPerTicket.toLocaleString('id-ID')} <span className="text-xs">(Termasuk Pajak)</span>
-                            </p>
+                            <span className="inline-block bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-black tracking-wider uppercase px-2.5 py-1 rounded-md mb-3">Sinema Aktif</span>
+                            <h3 className="text-xl font-black text-white tracking-tight leading-tight">{selectedMovie.movie_name}</h3>
+                            
+                            <div className="mt-4 space-y-2 bg-neutral-950 p-4 rounded-xl border border-neutral-800/60 text-sm">
+                                <p className="text-neutral-400 flex justify-between">
+                                    <span>Jadwal Tayang:</span> 
+                                    <strong className="text-neutral-200 font-semibold">{new Date(selectedMovie.watch_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} WIB</strong>
+                                </p>
+                                <p className="text-neutral-400 flex justify-between">
+                                    <span>Harga Satuan:</span> 
+                                    <strong className="text-amber-400 font-bold">Rp {priceWithTaxPerTicket.toLocaleString('id-ID')}</strong>
+                                </p>
+                            </div>
                         </div>
 
-                        <hr className="border-gray-100 my-4" />
+                        <hr className="border-neutral-800 my-4" />
 
                         {/* Pengatur Jumlah Tiket (Quantity) */}
-                        <div className="flex items-center justify-between my-6">
-                            <span className="text-sm font-semibold text-gray-900">Jumlah Tiket</span>
-                            <div className="flex items-center gap-3 border border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                        <div className="flex items-center justify-between my-5">
+                            <span className="text-sm font-bold text-white uppercase tracking-wider">Jumlah Tiket</span>
+                            <div className="flex items-center gap-3 border border-neutral-700 rounded-xl p-1.5 bg-neutral-950">
                                 <button 
                                     onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                                    className="p-1 hover:bg-white rounded text-gray-600 disabled:opacity-50 cursor-pointer"
+                                    className="p-1.5 hover:bg-neutral-800 text-neutral-400 hover:text-white rounded-lg disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer transition"
                                     disabled={quantity <= 1}
                                 >
                                     <Minus className="w-4 h-4" />
                                 </button>
-                                <span className="w-8 text-center text-sm font-bold text-gray-950">{quantity}</span>
+                                <span className="w-8 text-center text-sm font-black text-white">{quantity}</span>
                                 <button 
                                     onClick={() => setQuantity(q => q + 1)}
-                                    className="p-1 hover:bg-white rounded text-gray-600 cursor-pointer"
+                                    className="p-1.5 hover:bg-neutral-800 text-neutral-400 hover:text-white rounded-lg cursor-pointer transition"
                                 >
                                     <Plus className="w-4 h-4" />
                                 </button>
@@ -194,19 +219,19 @@ export default function Home() {
                         </div>
 
                         {/* Total Ringkasan Bayar */}
-                        <div className="bg-gray-950 text-white p-4 rounded-xl mb-6 flex justify-between items-center">
+                        <div className="bg-gradient-to-br from-neutral-950 to-neutral-900 border border-neutral-800 text-white p-4 rounded-xl mb-6 flex justify-between items-center shadow-inner">
                             <div>
-                                <p className="text-xs text-gray-400 font-medium">Total Pembayaran</p>
-                                <p className="text-xl font-bold tracking-tight">Rp {totalBayar.toLocaleString('id-ID')}</p>
+                                <p className="text-[10px] text-neutral-500 uppercase tracking-wider font-bold">Total Pembayaran</p>
+                                <p className="text-2xl font-black text-amber-400 tracking-tight mt-0.5">Rp {totalBayar.toLocaleString('id-ID')}</p>
                             </div>
-                            <div className="text-right text-xs text-gray-400">
+                            <div className="px-3 py-1 bg-neutral-800 border border-neutral-700 rounded-lg text-xs font-bold text-neutral-300">
                                 {quantity} x Tiket
                             </div>
                         </div>
 
-                        {/* Tombol Aksi Akhir */}
-                        <button onClick={handlePesan} className="w-full py-3 bg-gray-950 text-white font-semibold rounded-xl hover:bg-gray-800 transition flex items-center justify-center gap-2 cursor-pointer shadow-sm">
-                            <Ticket className="w-4 h-4" /> Konfirmasi & Beli Tiket
+                        {/* Tombol Pesan */}
+                        <button onClick={handlePesan} className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-110 text-neutral-950 font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-500/10 uppercase tracking-wider text-sm">
+                            <Ticket className="w-4 h-4 stroke-[2.5]" /> Konfirmasi & Beli Tiket
                         </button>
                     </div>
                 </div>
