@@ -1,0 +1,138 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Movie Theater Ticket Booking API",
+    "version": "1.0.0",
+    "description": "Dokumentasi API untuk pemesanan tiket bioskop (Struktur Terpisah)"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api",
+      "description": "Lokal Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "summary": "Registrasi User Baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": { "type": "string" },
+                  "email": { "type": "string" },
+                  "password": { "type": "string" }
+                },
+                "required": ["username", "email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Registrasi berhasil" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Login User",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string" },
+                  "password": { "type": "string" }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login Sukses, mengembalikan JWT Token" }
+        }
+      }
+    },
+    "/movies": {
+      "get": {
+        "summary": "Menampilkan List Film",
+        "responses": {
+          "200": { "description": "Berhasil memuat daftar film dari database" }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "summary": "Pesan Tiket Bioskop (Dinamis + Pajak 10%)",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id_movie": { 
+                    "type": "integer",
+                    "description": "ID Film yang ingin dipesan"
+                  },
+                  "quantity": { 
+                    "type": "integer",
+                    "description": "Jumlah tiket yang ingin dibeli (minimal 1)",
+                    "default": 1
+                  }
+                },
+                "required": ["id_movie", "quantity"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Tiket berhasil dipesan dan masuk ke database" }
+        }
+      }
+    },
+    "/orders/history": {
+      "get": {
+        "summary": "Melihat History Pemesanan Aktif",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Berhasil memuat history" }
+        }
+      }
+    },
+    "/orders/{id}": {
+      "delete": {
+        "summary": "Membatalkan Pemesanan (Soft Delete)",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" },
+            "description": "ID Order yang ingin dibatalkan"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Pesanan berhasil diubah menjadi dibatalkan" }
+        }
+      }
+    }
+  }
+}

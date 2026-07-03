@@ -1,0 +1,16 @@
+# Mengabaikan folder dependency node
+**/node_modules/
+node_modules/
+
+# Mengabaikan file environment / kredensial backend dan frontend
+**/.env
+**/.env.local
+.env
+
+# Mengabaikan file log sistem
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Mengabaikan folder build hasil production (jika ada)
+**/dist/
